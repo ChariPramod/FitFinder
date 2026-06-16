@@ -10,6 +10,7 @@ from typing import Optional
 
 # Resolve the path to the data directory relative to this file
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
+_DEFAULT_PROFILE_PATH = os.path.join(_DATA_DIR, "saved_wardrobe.json")
 
 
 def load_listings() -> list[dict]:
@@ -70,6 +71,32 @@ def get_empty_wardrobe() -> dict:
     """
     schema = load_wardrobe_schema()
     return schema["empty_wardrobe"]
+
+
+# --- Stretch: style profile memory ---
+
+def save_wardrobe(wardrobe: dict, path: str = _DEFAULT_PROFILE_PATH) -> None:
+    """Persist a wardrobe dict to disk as JSON."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(wardrobe, f, indent=2)
+
+
+def load_wardrobe(path: str = _DEFAULT_PROFILE_PATH) -> Optional[dict]:
+    """
+    Load a previously-saved wardrobe from disk, or return None if it doesn't
+    exist or can't be parsed. Never raises.
+    """
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, dict) or "items" not in data:
+            return None
+        return data
+    except (json.JSONDecodeError, OSError):
+        return None
 
 
 # --- Quick sanity check ---

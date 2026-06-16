@@ -1,6 +1,9 @@
 # API keys — never commit these
 .env
 
+# Persisted user wardrobe (stretch — style profile memory)
+data/saved_wardrobe.json
+
 # Python
 __pycache__/
 *.py[cod]

@@ -1,0 +1,55 @@
+FitFindr — Milestone 5 failure-mode triggers
+============================================
+
+Each block below was produced by running the exact terminal command from
+project.md. All three tools handled their failure mode without raising.
+
+--- 1. search_listings — no matches -----------------------------------------
+Command:
+  python -c "from tools import search_listings; print(search_listings('designer ballgown', size='XXS', max_price=5))"
+Output:
+  []
+
+--- 2. suggest_outfit — empty wardrobe --------------------------------------
+Command:
+  python -c "
+  from tools import search_listings, suggest_outfit
+  from utils.data_loader import get_example_wardrobe, get_empty_wardrobe
+  results = search_listings('vintage graphic tee', size=None, max_price=50)
+  print(suggest_outfit(results[0], get_empty_wardrobe()))
+  "
+Output:
+  This graphic tee is perfect for adding a grunge touch to your outfits,
+  pairing well with distressed denim jeans and a leather jacket for a classic
+  streetwear look. It also suits a casual, music-inspired vibe, ideal for
+  concerts, festivals, or everyday wear. For a relaxed outfit, try pairing it
+  with high-waisted mom jeans and sneakers, while for a edgier look, combine
+  it with a flowy skirt and combat boots. The black color provides a
+  versatile base that can be dressed up or down, making it easy to
+  incorporate into your wardrobe.
+
+--- 3. create_fit_card — empty outfit ---------------------------------------
+Command:
+  python -c "
+  from tools import search_listings, create_fit_card
+  results = search_listings('vintage graphic tee', size=None, max_price=50)
+  print(create_fit_card('', results[0]))
+  "
+Output:
+  Can't write a fit card without an outfit suggestion. Run suggest_outfit
+  first and pass its result back in.
+
+--- 4. Full agent on the impossible query (M5 follow-up step) ---------------
+Command:
+  python -c "
+  from agent import run_agent
+  from utils.data_loader import get_example_wardrobe
+  s = run_agent('designer ballgown size XXS under \$5', get_example_wardrobe())
+  print(s['error']); print(s['outfit_suggestion'] is None); print(s['fit_card'] is None)
+  "
+Output:
+  No listings matched "designer ballgown" at size XXS under $5. Try loosening
+  the filters — raise the budget, drop the size filter, or use broader
+  keywords (e.g. 'graphic tee' instead of 'designer ballgown').
+  True
+  True
